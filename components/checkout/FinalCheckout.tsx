@@ -18,6 +18,10 @@ import FreeShippingBar from "@/components/shared/FreeShippingBar";
 import { useBasket } from "@/lib/BasketProvider";
 import { formatMoney } from "@/lib/format";
 import { useI18n } from "@/lib/i18n/I18nProvider";
+import {
+  trackMetaInitiateCheckout,
+  trackMetaPurchase,
+} from "@/lib/metaPixel";
 import type { NovaWarehouseKind } from "@/lib/novaPoshtaShared";
 import { sitePath } from "@/lib/i18n/paths";
 import { PAYMENT_TYPE_LABELS } from "@/lib/paymentTypeLabels";
@@ -79,7 +83,9 @@ function FinalCheckoutInner({
 }) {
   const { t } = useI18n();
   const searchParams = useSearchParams();
-  const { items, total, updateQuantity, removeItem, clearBasket } = useBasket();
+  const { items, total, count, updateQuantity, removeItem, clearBasket } =
+    useBasket();
+  const checkoutTracked = useRef(false);
 
   const paymentOptions = useMemo(() => {
     const all = [
@@ -295,6 +301,30 @@ function FinalCheckoutInner({
     scrollTop();
     requestAnimationFrame(scrollTop);
     successHeadingRef.current?.focus({ preventScroll: true });
+  }, [done, orderReceipt]);
+
+  // Meta Pixel: InitiateCheckout once basket is hydrated with items
+  useEffect(() => {
+    if (checkoutTracked.current || done || items.length === 0) return;
+    // Returning from Mono payment — not a fresh checkout start
+    if (searchParams.get("payment") === "success") return;
+    checkoutTracked.current = true;
+    trackMetaInitiateCheckout({
+      value: total,
+      numItems: count,
+      contentIds: items.map((item) => item.id),
+    });
+  }, [items, total, count, done, searchParams]);
+
+  // Meta Pixel: Purchase on thank-you screen (deduped by orderId)
+  useEffect(() => {
+    if (!done || !orderReceipt) return;
+    if (!orderReceipt.orderId || orderReceipt.orderId === "—") return;
+    trackMetaPurchase({
+      orderId: orderReceipt.orderId,
+      value: orderReceipt.total,
+      contentIds: orderReceipt.items.map((item) => item.id),
+    });
   }, [done, orderReceipt]);
 
   // Keep selection valid when admin disables methods; auto-pick if only one.

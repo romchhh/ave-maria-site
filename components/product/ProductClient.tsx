@@ -19,6 +19,10 @@ import FreeGiftBar from "@/components/shared/FreeGiftBar";
 import FreeShippingBar from "@/components/shared/FreeShippingBar";
 import { formatCardPrice } from "@/lib/format";
 import {
+  trackMetaAddToCart,
+  trackMetaViewContent,
+} from "@/lib/metaPixel";
+import {
   productDescription,
   productName,
   type Product,
@@ -263,6 +267,13 @@ export default function ProductClient({
     return () => io.disconnect();
   }, []);
 
+  useEffect(() => {
+    trackMetaViewContent({
+      productId: product.id,
+      value: product.priceNum,
+    });
+  }, [product.id, product.priceNum]);
+
   function selectSize(sz: string) {
     setSelectedSize(sz);
     setSizeHint(false);
@@ -288,6 +299,10 @@ export default function ProductClient({
       size: selectedSize,
       quantity: 1,
       image: images[0],
+    });
+    trackMetaAddToCart({
+      productId: product.id,
+      value: product.priceNum,
     });
     setIsBasketOpen(true);
   }

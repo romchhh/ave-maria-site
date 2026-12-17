@@ -74,8 +74,8 @@ const MARKETING_FIELDS: Array<{
   {
     key: "meta_pixel_id",
     label: "Meta Pixel ID",
-    hint: "Числовий ID пікселя Facebook / Instagram (Events Manager).",
-    placeholder: "123456789012345",
+    hint: "Числовий ID пікселя Facebook / Instagram (Events Manager). Поточний піксель avemaria.space: 1151834487612980.",
+    placeholder: "1151834487612980",
   },
   {
     key: "tiktok_pixel_id",
@@ -301,9 +301,9 @@ export default function SettingsForm() {
             <label key={field.key} className="block">
               <span className="mb-1.5 flex flex-wrap items-center gap-2 text-[13px] font-medium text-gray-700 dark:text-gray-300">
                 {field.label}
-                {data?.fromEnv[field.key] && !data.values[field.key] && (
+                {data?.fromEnv[field.key] && (
                   <span className="rounded-md bg-amber-50 px-1.5 py-0.5 text-[10px] font-medium uppercase tracking-wide text-amber-800 dark:bg-amber-900/30 dark:text-amber-300">
-                    з .env
+                    за замовчуванням
                   </span>
                 )}
               </span>

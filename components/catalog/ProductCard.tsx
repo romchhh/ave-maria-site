@@ -10,6 +10,7 @@ import { MEDIA } from "@/lib/media";
 import { useAppContext } from "@/lib/GeneralProvider";
 import { useBasket } from "@/lib/BasketProvider";
 import { useWishlist } from "@/lib/WishlistProvider";
+import { trackMetaAddToCart } from "@/lib/metaPixel";
 import { productName, type Product } from "@/lib/types";
 
 export default function ProductCard({
@@ -48,6 +49,10 @@ export default function ProductCard({
       size: defaultSize,
       quantity: 1,
       image: src,
+    });
+    trackMetaAddToCart({
+      productId: product.id,
+      value: product.priceNum,
     });
     setIsBasketOpen(true);
   }

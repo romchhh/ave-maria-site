@@ -175,7 +175,8 @@ export async function getSettingsForAdmin(): Promise<{
     google_tag_id:
       process.env.NEXT_PUBLIC_GA_ID || process.env.NEXT_PUBLIC_G_ID || "",
     google_ads_id: process.env.NEXT_PUBLIC_GOOGLE_ADS_ID || "",
-    meta_pixel_id: process.env.NEXT_PUBLIC_META_PIXEL_ID || "",
+    meta_pixel_id:
+      process.env.NEXT_PUBLIC_META_PIXEL_ID || "1151834487612980",
     tiktok_pixel_id: process.env.NEXT_PUBLIC_TIKTOK_PIXEL_ID || "",
     hero_image: "",
     hero_image_mobile: "",
@@ -196,6 +197,10 @@ export async function getSettingsForAdmin(): Promise<{
   for (const key of SETTING_KEYS) {
     if (!values[key] && envMap[key]) {
       fromEnv[key] = true;
+      // Show non-secret defaults in the form (so Meta Pixel etc. are visible)
+      if (!SECRET_KEYS.has(key)) {
+        values[key] = envMap[key];
+      }
     }
     if (SECRET_KEYS.has(key)) {
       const raw = values[key] || envMap[key];

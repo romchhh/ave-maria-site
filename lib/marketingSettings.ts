@@ -8,6 +8,9 @@ export type MarketingConfig = {
   tiktokPixelId: string;
 };
 
+/** Ave Maria Meta Pixel (Events Manager) — used when admin/env are empty. */
+export const DEFAULT_META_PIXEL_ID = "1151834487612980";
+
 function pick(raw: string, pattern: RegExp): string {
   const t = raw.trim();
   return pattern.test(t) ? t : "";
@@ -26,7 +29,10 @@ export async function getMarketingConfig(): Promise<MarketingConfig> {
       process.env.NEXT_PUBLIC_GA_ID,
     ]),
     resolveSetting("google_ads_id", [process.env.NEXT_PUBLIC_GOOGLE_ADS_ID]),
-    resolveSetting("meta_pixel_id", [process.env.NEXT_PUBLIC_META_PIXEL_ID]),
+    resolveSetting("meta_pixel_id", [
+      process.env.NEXT_PUBLIC_META_PIXEL_ID,
+      DEFAULT_META_PIXEL_ID,
+    ]),
     resolveSetting("tiktok_pixel_id", [process.env.NEXT_PUBLIC_TIKTOK_PIXEL_ID]),
   ]);
 

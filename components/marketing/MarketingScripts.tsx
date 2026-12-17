@@ -1,4 +1,6 @@
+import { Suspense } from "react";
 import Script from "next/script";
+import MetaPixelRouteTracker from "@/components/marketing/MetaPixelRouteTracker";
 import type { MarketingConfig } from "@/lib/marketingSettings";
 
 export function MarketingScripts({ config }: { config: MarketingConfig }) {
@@ -35,15 +37,20 @@ ${googleAdsId && googleAdsId !== ga4Id ? `gtag('config','${googleAdsId}');` : ""
       ) : null}
 
       {metaPixelId ? (
-        <Script id="meta-pixel" strategy="afterInteractive">
-          {`!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+        <>
+          <Script id="meta-pixel" strategy="afterInteractive">
+            {`!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?
 n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;
 n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;
 t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script',
 'https://connect.facebook.net/en_US/fbevents.js');
 fbq('init','${metaPixelId}');
 fbq('track','PageView');`}
-        </Script>
+          </Script>
+          <Suspense fallback={null}>
+            <MetaPixelRouteTracker />
+          </Suspense>
+        </>
       ) : null}
 
       {tiktokPixelId ? (
