@@ -12,6 +12,43 @@ export function isMissingRelationError(error: unknown): boolean {
   );
 }
 
+const DB_UNAVAILABLE_CODES = new Set([
+  "ECONNREFUSED",
+  "ENOTFOUND",
+  "ETIMEDOUT",
+  "ECONNRESET",
+  "EAI_AGAIN",
+  "57P01",
+  "57P03",
+  "08001",
+  "08006",
+]);
+
+/** True when Postgres is unreachable (typical during CI/build without DB). */
+export function isDbUnavailableError(error: unknown): boolean {
+  if (!error || typeof error !== "object") return false;
+
+  const code =
+    "code" in error ? String((error as { code?: unknown }).code || "") : "";
+  if (code && DB_UNAVAILABLE_CODES.has(code)) return true;
+
+  if (error instanceof AggregateError && Array.isArray(error.errors)) {
+    return error.errors.some(isDbUnavailableError);
+  }
+
+  if ("errors" in error && Array.isArray((error as { errors: unknown[] }).errors)) {
+    return (error as { errors: unknown[] }).errors.some(isDbUnavailableError);
+  }
+
+  if ("cause" in error) {
+    return isDbUnavailableError((error as { cause?: unknown }).cause);
+  }
+
+  const message =
+    "message" in error ? String((error as { message?: unknown }).message || "") : "";
+  return /ECONNREFUSED|ENOTFOUND|ETIMEDOUT|connect ECONNREFUSED/i.test(message);
+}
+
 function createPool() {
   const connectionString = process.env.DATABASE_URL;
   if (!connectionString) {

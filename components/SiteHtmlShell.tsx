@@ -30,10 +30,18 @@ export default async function SiteHtmlShell({
   children: React.ReactNode;
 }) {
   const baseUrl = getSiteUrl();
-  const [marketing, categories] = await Promise.all([
-    getMarketingConfig(),
-    getCategories(),
-  ]);
+  let marketing: Awaited<ReturnType<typeof getMarketingConfig>>;
+  let categories: Awaited<ReturnType<typeof getCategories>> = [];
+  try {
+    [marketing, categories] = await Promise.all([
+      getMarketingConfig(),
+      getCategories(),
+    ]);
+  } catch (error) {
+    console.warn("[SiteHtmlShell] marketing/categories unavailable", error);
+    marketing = await getMarketingConfig();
+    categories = [];
+  }
   const navCategories = buildNavCategories(categories);
 
   return (

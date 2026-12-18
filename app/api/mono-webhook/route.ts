@@ -1,9 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import {
-  getOrderByInvoiceId,
-  updateOrder,
-  updatePaymentStatus,
-} from "@/lib/adminStore";
+import { updateOrder, updatePaymentStatus } from "@/lib/adminStore";
 import { sendOrderTelegramNotification } from "@/lib/orderTelegram";
 import type { CheckoutPayload } from "@/lib/types";
 

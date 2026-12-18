@@ -1,11 +1,10 @@
 import { revalidatePath, revalidateTag, unstable_cache } from "next/cache";
 import {
   type Category,
-  type CategoryCopy,
   type CategoryInput,
   type CategoryKind,
 } from "@/lib/categoryModel";
-import { isMissingRelationError, query } from "@/lib/db";
+import { isDbUnavailableError, isMissingRelationError, query } from "@/lib/db";
 import { stripMediaQuery } from "@/lib/mediaUrl";
 import { slugFromLabels, slugifyId } from "@/lib/slug";
 
@@ -165,6 +164,10 @@ async function fetchCategoriesFromDb(opts?: {
       console.warn(
         "[getCategories] table missing — run `npm run db:setup` before production."
       );
+      return [];
+    }
+    if (isDbUnavailableError(error)) {
+      console.warn("[getCategories] database unavailable", error);
       return [];
     }
     throw error;

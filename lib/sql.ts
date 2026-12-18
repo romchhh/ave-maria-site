@@ -1,6 +1,7 @@
 import { revalidatePath, revalidateTag } from "next/cache";
 import {
   getPool,
+  isDbUnavailableError,
   isMissingRelationError,
   query,
   withTransaction,
@@ -367,6 +368,10 @@ export async function sqlGetAllProducts(): Promise<Product[]> {
       );
       return [];
     }
+    if (isDbUnavailableError(error)) {
+      console.warn("[sqlGetAllProducts] database unavailable", error);
+      return [];
+    }
     throw error;
   }
 }
@@ -484,12 +489,20 @@ export async function sqlPatchProductFlags(
 }
 
 export async function sqlGetProduct(slug: string): Promise<Product | null> {
-  await ensureProductIsVisibleColumn();
-  const rows = await query<ProductRow>(
-    `${PRODUCT_SELECT} WHERE p.slug = $1 LIMIT 1`,
-    [slug]
-  );
-  return rows[0] ? mapProduct(rows[0]) : null;
+  try {
+    await ensureProductIsVisibleColumn();
+    const rows = await query<ProductRow>(
+      `${PRODUCT_SELECT} WHERE p.slug = $1 LIMIT 1`,
+      [slug]
+    );
+    return rows[0] ? mapProduct(rows[0]) : null;
+  } catch (error) {
+    if (isMissingRelationError(error) || isDbUnavailableError(error)) {
+      console.warn("[sqlGetProduct] database unavailable", error);
+      return null;
+    }
+    throw error;
+  }
 }
 
 async function replaceProductChildren(
